@@ -1,7 +1,6 @@
 import java.io.IOException;
 import java.io.PrintStream;
 import java.net.Socket;
-import java.net.UnknownHostException;
 import java.util.Scanner;
 
 /**
@@ -10,23 +9,19 @@ import java.util.Scanner;
  * No client, digite uma msg. No servidor, visualize que a msg chegou!
  */
 public class Client {
-    public static void main(String[] args) throws UnknownHostException, IOException {
+    public static void main(String[] args) throws IOException {
 
         String host = "127.0.0.1";
         int port = 12345;
 
-        Socket client = new Socket(host, port);
-        System.out.println("O client: " + client +" se conectou ao servidor!");
-        Scanner input = new Scanner(System.in);
+        try (Socket client = new Socket(host, port);
+             Scanner input = new Scanner(System.in);
+             PrintStream out = new PrintStream(client.getOutputStream(), true, "UTF-8")) {
+            System.out.println("O client: " + client + " se conectou ao servidor!");
 
-        PrintStream out = new PrintStream(client.getOutputStream());
-
-        while (input.hasNextLine()) {
-            out.println(input.nextLine());
+            while (input.hasNextLine()) {
+                out.println(input.nextLine());
+            }
         }
-        out.close();
-        input.close();
     }
-
 }
-

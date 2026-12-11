@@ -3,23 +3,24 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.Scanner;
 
+/**
+ * Servidor TCP que aceita um cliente e imprime as mensagens recebidas.
+ */
 public class Server {
     public static void main(String[] args) throws IOException {
 
         int port = 12345;
-        ServerSocket server = new ServerSocket(port);
-        System.out.println("Port: " + port + " open");
-        Socket client = server.accept();
+        try (ServerSocket server = new ServerSocket(port)) {
+            System.out.println("Port: " + port + " open");
 
-        System.out.println("Nova conexão com o cliente " + client.getInetAddress().getHostAddress());
+            try (Socket client = server.accept();
+                 Scanner input = new Scanner(client.getInputStream(), "UTF-8")) {
+                System.out.println("Nova conexão com o cliente " + client.getInetAddress().getHostAddress());
 
-        Scanner input = new Scanner(client.getInputStream());
-
-        while (input.hasNextLine()) {
-            System.out.println(input.nextLine());
+                while (input.hasNextLine()) {
+                    System.out.println(input.nextLine());
+                }
+            }
         }
-
-        input.close();
-        server.close();
     }
 }

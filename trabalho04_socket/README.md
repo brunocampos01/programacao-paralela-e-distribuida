@@ -1,18 +1,24 @@
-# Compile
-```
-javac Server.java Client,java
+# Socket: envio e recebimento de mensagens
+
+## Compile
+```bash
+cd trabalho04_socket
+javac Server.java Client.java
 ```
 
-# Running
+## Running
 
 - Terminal 1
 
-```
-java Server.java
+```bash
+java Server
 ```
 
 - Terminal 2
 
+```bash
+java Client
 ```
-java Client.java
-```
+
+Digite mensagens no terminal do client; elas aparecem no terminal do servidor.
+Encerre o client com `Ctrl+D` (Linux/macOS) ou `Ctrl+Z` + `Enter` (Windows).
