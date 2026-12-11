@@ -1,15 +1,18 @@
 package exemplo01;
 
-public class Escritor implements Runnable{
-    private Buffer sharedLocation;     
+public class Escritor implements Runnable {
+    private final IBuffer sharedLocation;
+    private final int total;
 
-    public Escritor( Buffer shared ){
-    	this.sharedLocation = shared;
-    } 
+    public Escritor(IBuffer shared, int total) {
+        this.sharedLocation = shared;
+        this.total = total;
+    }
 
-	public void run(){
-		for ( int z = 0; z <= 120; z++ ){  
-			this.sharedLocation.escrever(z); 
-		}
-	} 
+    @Override
+    public void run() {
+        for (int z = 0; z < total; z++) {
+            sharedLocation.escrever(z);
+        }
+    }
 }

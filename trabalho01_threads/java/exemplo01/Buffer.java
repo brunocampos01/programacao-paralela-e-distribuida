@@ -1,40 +1,40 @@
 package exemplo01;
 
+// Buffer de uma posição compartilhado entre Escritor (produtor) e Leitor (consumidor)
 public class Buffer implements IBuffer {
-	private int buffer = 0; 
-	private boolean occupied = false; 
+    private int buffer = 0;
+    private boolean occupied = false;
 
-	public synchronized void escrever( int value ) {
-		while ( occupied ) {
-		  try {       
-			  wait();
-		  }catch ( InterruptedException exception ) {
-			  exception.printStackTrace();    
-		  } 
-		} 
-	  this.buffer=value;
-	  occupied = true;                                
-	  System.out.print("\n" + "ESCREVEU " + buffer + "\n");
-	  notifyAll(); 
-	}
+    @Override
+    public synchronized void escrever(int value) {
+        while (occupied) {
+            try {
+                wait();
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
+        this.buffer = value;
+        occupied = true;
+        System.out.println("ESCREVEU " + buffer);
+        notifyAll();
+    }
 
-	public synchronized int ler() {
-		while (!occupied ){
-		  try {
-			if(buffer==0){
-			   wait();
-			}    
-		  }catch ( InterruptedException exception ){
-			  exception.printStackTrace();    
-		  } 
-		}
-	    occupied = false;   
-	    if(buffer!=0){
-	    	System.out.print("\n" + "LEU " + buffer + "\n");      
-	    }
-	    buffer = 0;
-	    System.out.print("\n" + "LEITOR ALTEROU BUFFER PARA : " + buffer + "\n");
-	    notify(); 
-	    return buffer;
-	} 
-} 
+    @Override
+    public synchronized int ler() {
+        while (!occupied) {
+            try {
+                wait();
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+                return -1;
+            }
+        }
+        int value = buffer;
+        System.out.println("LEU " + value);
+        occupied = false;
+        notifyAll();
+        return value;
+    }
+}

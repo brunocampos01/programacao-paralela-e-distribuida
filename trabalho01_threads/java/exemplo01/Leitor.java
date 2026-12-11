@@ -1,16 +1,18 @@
 package exemplo01;
 
-public class Leitor implements Runnable{ 
-	private Buffer sharedLocation; 
-    
-    public Leitor( Buffer shared ){
-    	this.sharedLocation = shared;
-    } 
+public class Leitor implements Runnable {
+    private final IBuffer sharedLocation;
+    private final int total;
 
-	public void run(){
-		for ( int x = 0; x<= 120; x++ ){  
-			this.sharedLocation.ler();
-		}
-	} 
+    public Leitor(IBuffer shared, int total) {
+        this.sharedLocation = shared;
+        this.total = total;
+    }
+
+    @Override
+    public void run() {
+        for (int x = 0; x < total; x++) {
+            sharedLocation.ler();
+        }
+    }
 }
-
