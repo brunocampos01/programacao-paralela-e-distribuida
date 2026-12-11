@@ -1,15 +1,16 @@
 package servidor;
 
 import java.io.Serializable;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class Processo implements Serializable {
 
-    private static int ID_INCREMENT = 0;
+    private static final AtomicInteger ID_INCREMENT = new AtomicInteger(0);
     private static final long serialVersionUID = 4462326174062713240L;
     private Integer pidId;
     private Processo proximo;
     private Processo anterior;
-    private Thread t;
+    private transient Thread t;
 
     public Processo() {
         super();
@@ -22,8 +23,9 @@ public class Processo implements Serializable {
         this.anterior = anterior;
     }
 
+    // gera um novo ID unico; thread-safe porque os timers rodam em threads diferentes
     public static int getIID() {
-        return ++ID_INCREMENT;
+        return ID_INCREMENT.incrementAndGet();
     }
 
     public Integer getPidId() {
@@ -50,60 +52,36 @@ public class Processo implements Serializable {
         this.anterior = anterior;
     }
 
-    @Override
-    public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result
-            + ((anterior == null) ? 0 : anterior.hashCode());
-        result = prime * result + ((pidId == null) ? 0 : pidId.hashCode());
-        result = prime * result + ((proximo == null) ? 0 : proximo.hashCode());
-        return result;
-    }
-
-    //vai enviando mensagem de um processo ao pr�ximo processo da fila
+    // vai enviando mensagem de um processo ao próximo processo da fila
     public void mensagem() {
         if (proximo != null)
             System.err.println("[" + this + "] enviando para :[" + proximo + "]");
         else
             System.err.println("[" + this + "] enviando para :[...]");
-
     }
 
-    //vai enviando mensagem de um processo ao pr�ximo processo da fila sobre a elei��o do coordenador
+    // vai enviando mensagem de um processo ao próximo processo da fila sobre a eleição do coordenador
     public void mensagem(Processo processo) {
         if (proximo != null)
             System.err.println("[" + this + "] enviando para :[" + proximo + "], coordenador eleito: [" + processo + "]");
         else
             System.err.println("[" + this + "] enviando para :[...]");
+    }
 
+    // a identidade de um processo é o seu pidId (único); os ponteiros da lista mudam e não entram na comparação
+    @Override
+    public int hashCode() {
+        return (pidId == null) ? 0 : pidId.hashCode();
     }
 
     @Override
     public boolean equals(Object obj) {
         if (this == obj)
             return true;
-        if (obj == null)
-            return false;
-        if (getClass() != obj.getClass())
+        if (obj == null || getClass() != obj.getClass())
             return false;
         Processo other = (Processo) obj;
-        if (anterior == null) {
-            if (other.anterior != null)
-                return false;
-        } else if (!anterior.equals(other.anterior))
-            return false;
-        if (pidId == null) {
-            if (other.pidId != null)
-                return false;
-        } else if (!pidId.equals(other.pidId))
-            return false;
-        if (proximo == null) {
-            if (other.proximo != null)
-                return false;
-        } else if (!proximo.equals(other.proximo))
-            return false;
-        return true;
+        return pidId == null ? other.pidId == null : pidId.equals(other.pidId);
     }
 
     @Override

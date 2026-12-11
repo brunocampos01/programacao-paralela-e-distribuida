@@ -3,7 +3,7 @@ package multicast;
 //Classe que cria, organiza os processos e realiza eventos (localizar, enviar, receber)
 public class Multicast {
 
-    public int nprocessos;
+    public final int nprocessos;
     //Lista de processos
     private final java.util.List<Process> processos;
 
@@ -27,10 +27,15 @@ public class Multicast {
         //Caso nao seja fornecido os 2 parametros, exibe a mensagem abaixo
         if (args.length < 2) {
             System.out.println("Atencao: Forneça os parametros para numero de processos(int) e duracao da simulacao em segundos(int).");
-            System.exit(0);
+            System.exit(1);
         }
         int processCount = Integer.parseInt(args[0]);
         int duration = Integer.parseInt(args[1]);
+        // com menos de 2 processos não existe destino para o evento de envio (loop infinito em sendEvent)
+        if (processCount < 2 || duration < 1) {
+            System.out.println("Atencao: o numero de processos deve ser >= 2 e a duracao >= 1 segundo.");
+            System.exit(1);
+        }
 
 
         long timestamp = System.currentTimeMillis();
@@ -39,12 +44,14 @@ public class Multicast {
 
         //Inicializa cada processo individualmente
         for (Process process : dcSystem.processos) {
-            new Thread(process).start();
+            Thread thread = new Thread(process);
+            thread.setDaemon(true);
+            thread.start();
         }
 
         // Aguarda a duração especificada para executar a simulação e depois encerra.
         try {
-            Thread.sleep(duration * 1000);
+            Thread.sleep(duration * 1000L);
         } catch (InterruptedException e) {
             e.printStackTrace();
         }
