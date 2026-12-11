@@ -12,8 +12,8 @@ jobs:
   java:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "8"
@@ -22,19 +22,19 @@ jobs:
       - name: Algoritmos de eleição (compile + smoke run)
         working-directory: algoritmos-eleicao
         run: |
-          javac -encoding UTF-8 -Xlint:all -d out multicast/*.java servidor/*.java tokenring/*.java
+          mkdir -p out && javac -encoding UTF-8 -Xlint:all -d out multicast/*.java servidor/*.java tokenring/*.java
           java -cp out multicast.Multicast 3 2
           timeout 60 java -cp out servidor.MainApp
 
       - name: Threads produtor-consumidor (compile + run)
         working-directory: trabalho01_threads/java
         run: |
-          javac -encoding UTF-8 -Xlint:all -d out exemplo01/*.java
+          mkdir -p out && javac -encoding UTF-8 -Xlint:all -d out exemplo01/*.java
           timeout 60 java -cp out exemplo01.Main
 
       - name: Socket (compile)
         working-directory: trabalho04_socket
-        run: javac -encoding UTF-8 -Xlint:all -d out Server.java Client.java
+        run: mkdir -p out && javac -encoding UTF-8 -Xlint:all -d out Server.java Client.java
 
       - name: Hadoop WordCount (build + tests)
         working-directory: trabalho03_hadoop/wordcount
@@ -43,7 +43,7 @@ jobs:
   c:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install OpenCL headers
         run: sudo apt-get update && sudo apt-get install -y opencl-headers ocl-icd-opencl-dev
 
